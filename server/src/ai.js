@@ -78,28 +78,31 @@ async function isMessageAbusive(text) {
   }
 }
 
-async function answerMatchQuestion(question, scorecard) {
-  const q = (question || '').toLowerCase();
-  const inn = scorecard.currentInnings === 2 ? scorecard.innings2 : scorecard.innings1;
+function fallbackAnswer(question, scorecard) {
+  const q = String(question || '').toLowerCase();
+  const inn = scorecard?.currentInnings === 2 ? scorecard.innings2 : scorecard?.innings1;
+  if (!inn) return 'I cannot answer that from the current match data.';
 
-  if (!ai) {
-    if (q.includes('top scorer') || q.includes('most runs') || q.includes('highest')) {
-      return inn.topScorer
-        ? `The top scorer for ${inn.team} is ${inn.topScorer.name} with ${inn.topScorer.runs} runs off ${inn.topScorer.balls} balls.`
-        : 'No runs scored yet.';
-    }
-    if (q.includes('score') || q.includes('run rate') || q.includes('overs') || q.includes('wicket')) {
-      return `Current score: ${inn.team} ${inn.runs}/${inn.wickets} in ${inn.overs} overs (run rate ${inn.runRate}).`;
-    }
-    if (q.includes('bowler') || q.includes('bowling')) {
-      const topBowl = inn.bowlers[0];
-      return topBowl
-        ? `Leading bowler so far is ${topBowl.name} with ${topBowl.wickets} wicket(s) for ${topBowl.runs} runs.`
-        : 'No bowling data yet.';
-    }
-    return 'I cannot answer that from the current match data.';
+  if (q.includes('score') || q.includes('run rate')) {
+    return `${inn.team} is ${inn.runs}/${inn.wickets} in ${inn.overs} overs (RR ${inn.runRate}).`;
   }
+  if (q.includes('top scorer') || q.includes('highest') || q.includes('leading batter')) {
+    const top = inn.topScorer;
+    return top
+      ? `The top scorer for ${inn.team} is ${top.name} with ${top.runs} runs off ${top.balls} balls.`
+      : 'No batting data yet.';
+  }
+  if (q.includes('bowler') || q.includes('wicket')) {
+    const b = inn.bowlers?.[0];
+    return b
+      ? `The leading bowler is ${b.name} with ${b.wickets}/${b.runs}.`
+      : 'No bowling data yet.';
+  }
+  return 'I cannot answer that from the current match data.';
+}
 
+async function answerMatchQuestion(question, scorecard) {
+  if (!ai) return fallbackAnswer(question, scorecard);
   try {
     const prompt = `You are a strict cricket match assistant. Answer the user's question ONLY using the JSON match data below.
 Rules:
@@ -112,9 +115,9 @@ ${JSON.stringify(scorecard)}
 
 QUESTION: ${question}`;
     const res = await ai.models.generateContent({ model: MODEL, contents: prompt });
-    return (res.text || '').trim();
+    return (res.text || '').trim() || fallbackAnswer(question, scorecard);
   } catch {
-    return 'I cannot answer that from the current match data.';
+    return fallbackAnswer(question, scorecard);
   }
 }
 
