@@ -15,6 +15,7 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [token, setToken] = useState(localStorage.getItem('kb_token') || '');
   const [user, setUser] = useState(() => JSON.parse(localStorage.getItem('kb_user') || 'null'));
+  const [theme, setTheme] = useState(() => localStorage.getItem('kb_theme') || 'dark');
 
   const [showAuth, setShowAuth] = useState(false);
   const [authMode, setAuthMode] = useState('login');
@@ -32,6 +33,11 @@ export default function App() {
   const [alertsEnabled, setAlertsEnabled] = useState(false);
   const [wicketToast, setWicketToast] = useState('');
   const lastWicketSeqRef = useRef(0);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('kb_theme', theme);
+  }, [theme]);
 
   useEffect(() => {
     fetch('/api/matches/demo/scorecard')
@@ -212,9 +218,9 @@ export default function App() {
     width: '100%',
     padding: '10px 12px',
     borderRadius: 8,
-    border: '1px solid #334155',
-    background: '#0f172a',
-    color: '#f8fafc',
+    border: '1px solid var(--border)',
+    background: 'var(--surface-alt)',
+    color: 'var(--text)',
     fontSize: 14,
   };
 
@@ -222,43 +228,48 @@ export default function App() {
     padding: '9px 14px',
     borderRadius: 8,
     border: 'none',
-    background: '#22c55e',
-    color: '#052e16',
+    background: 'var(--accent)',
+    color: 'var(--accent-text)',
     fontWeight: 700,
     cursor: 'pointer',
     fontSize: 13,
+    minHeight: 38,
   };
 
   const btnGhost = {
     padding: '6px 10px',
     borderRadius: 8,
-    border: '1px solid #334155',
-    background: '#1e293b',
-    color: '#e2e8f0',
+    border: '1px solid var(--border)',
+    background: 'var(--surface)',
+    color: 'var(--text-subtle)',
     fontWeight: 600,
     cursor: 'pointer',
     fontSize: 12,
+    minHeight: 34,
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0b1120', color: '#f8fafc', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
       <div className="kb-container">
         {/* Header */}
-        <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 16 }}>
+        <header style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
           <div>
-            <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, color: '#f8fafc', letterSpacing: '-0.02em' }}>
-              Krikbuzz <span style={{ color: '#22c55e' }}>Live</span>
+            <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, color: 'var(--text)', letterSpacing: '-0.02em' }}>
+              Krikbuzz <span style={{ color: 'var(--accent)' }}>Live</span>
             </h1>
-            <div style={{ fontSize: 11, color: connected ? '#4ade80' : '#f87171', fontWeight: 600, marginTop: 2, display: 'flex', alignItems: 'center' }}>
+            <div style={{ fontSize: 11, color: connected ? 'var(--accent-bright)' : 'var(--danger)', fontWeight: 600, marginTop: 2, display: 'flex', alignItems: 'center' }}>
               <span
                 className={connected ? 'kb-live-dot' : ''}
-                style={!connected ? { display: 'inline-block', width: 7, height: 7, borderRadius: 999, background: '#f87171', marginRight: 6 } : undefined}
+                style={!connected ? { display: 'inline-block', width: 7, height: 7, borderRadius: 999, background: 'var(--danger)', marginRight: 6 } : undefined}
               />
               {connected ? 'LIVE WEBSOCKET' : 'RECONNECTING...'}
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+            <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} style={btnGhost} title="Toggle theme">
+              {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+            </button>
             <button onClick={toggleAlerts} style={btnGhost}>
               {alertsEnabled ? 'Alerts ON' : 'Alerts'}
             </button>
@@ -277,12 +288,12 @@ export default function App() {
           </div>
         )}
 
-        {/* Responsive 2-column grid */}
+        {/* Mobile-first single-column -> 2-column desktop grid */}
         <div className="kb-grid">
           {/* LEFT COLUMN: Scoreboard + Ball-by-Ball Feed */}
-          <div style={{ display: 'grid', gap: 16 }}>
-            <section aria-label="Live scoreboard" style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)', border: '1px solid #334155', padding: 18, borderRadius: 14 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#94a3b8', marginBottom: 6 }}>
+          <div style={{ display: 'grid', gap: 14 }}>
+            <section aria-label="Live scoreboard" className="kb-scorecard">
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-muted)', marginBottom: 6 }}>
                 <span>IND vs AUS · Demo T5</span>
                 <span>Innings {scorecard?.currentInnings || 1}</span>
               </div>
@@ -290,21 +301,21 @@ export default function App() {
               {inn ? (
                 <>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: 10 }}>
-                    <span style={{ fontSize: 34, fontWeight: 800, color: '#fff' }}>
+                    <span style={{ fontSize: 32, fontWeight: 800, color: 'var(--text)' }}>
                       {inn.team} {inn.runs}/{inn.wickets}
                     </span>
-                    <span style={{ fontSize: 15, color: '#cbd5e1' }}>
+                    <span style={{ fontSize: 14, color: 'var(--text-subtle)' }}>
                       ({inn.overs} ov · RR {inn.runRate})
                     </span>
                   </div>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, fontSize: 13, color: '#cbd5e1', marginTop: 12, paddingTop: 12, borderTop: '1px solid #334155' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8, fontSize: 13, color: 'var(--text-subtle)', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
                     <span>Top: <b>{inn.topScorer ? `${inn.topScorer.name} ${inn.topScorer.runs}(${inn.topScorer.balls})` : '—'}</b></span>
                     <span>Bowl: <b>{topBowl ? `${topBowl.name} ${topBowl.wickets}/${topBowl.runs}` : '—'}</b></span>
                   </div>
 
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 12, alignItems: 'center' }}>
-                    <span style={{ fontSize: 11, color: '#94a3b8', marginRight: 4 }}>Recent:</span>
+                    <span style={{ fontSize: 11, color: 'var(--text-muted)', marginRight: 4 }}>Recent:</span>
                     {recentBalls.map((b) => {
                       const st = ballBadgeStyle(b);
                       return (
@@ -331,29 +342,29 @@ export default function App() {
                   </div>
                 </>
               ) : (
-                <div style={{ color: '#94a3b8', fontSize: 14 }}>Loading live scoreboard...</div>
+                <div style={{ color: 'var(--text-muted)', fontSize: 14 }}>Loading live scoreboard...</div>
               )}
             </section>
 
             {/* Ball-by-ball Feed */}
             <section className="kb-card">
-              <h2 style={{ fontSize: 15, margin: '0 0 12px', color: '#fff' }}>Ball-by-Ball Commentary</h2>
-              <div style={{ display: 'grid', gap: 8, maxHeight: '56vh', overflowY: 'auto', paddingRight: 4 }}>
+              <h2 style={{ fontSize: 15, margin: '0 0 12px', color: 'var(--text)' }}>Ball-by-Ball Commentary</h2>
+              <div className="kb-feed-list">
                 {balls.length === 0 ? (
-                  <p style={{ color: '#94a3b8', fontSize: 13, margin: 0 }}>Waiting for the first delivery...</p>
+                  <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: 0 }}>Waiting for the first delivery...</p>
                 ) : (
                   [...balls].reverse().slice(0, 25).map((b) => {
                     const st = ballBadgeStyle(b);
                     return (
-                      <article key={b.seq} style={{ background: '#0f172a', border: '1px solid #334155', padding: 12, borderRadius: 10, display: 'flex', gap: 12, alignItems: 'center' }}>
+                      <article key={b.seq} style={{ background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: 12, borderRadius: 10, display: 'flex', gap: 12, alignItems: 'center' }}>
                         <div style={{ minWidth: 36, height: 36, borderRadius: 999, background: st.bg, color: st.color, fontWeight: 800, fontSize: 13, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           {st.label}
                         </div>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: 12, color: '#94a3b8', fontWeight: 600 }}>
+                          <div style={{ fontSize: 12, color: 'var(--text-muted)', fontWeight: 600 }}>
                             Over {b.over_num}.{b.ball_in_over} · #{b.seq} · {b.batter} vs {b.bowler}
                           </div>
-                          <div style={{ fontSize: 13, color: '#f8fafc', marginTop: 2 }}>{b.commentary}</div>
+                          <div style={{ fontSize: 13, color: 'var(--text)', marginTop: 2 }}>{b.commentary}</div>
                         </div>
                       </article>
                     );
@@ -363,14 +374,14 @@ export default function App() {
             </section>
           </div>
 
-          {/* RIGHT COLUMN: Predict + Chat + Ask the Match */}
-          <div style={{ display: 'grid', gap: 16 }}>
+          {/* RIGHT COLUMN: Predict + Ask the Match + Fan Chat */}
+          <div style={{ display: 'grid', gap: 14 }}>
             {/* Predict & Leaderboard */}
             <section className="kb-card">
-              <h2 style={{ fontSize: 15, margin: '0 0 4px', color: '#fff' }}>
+              <h2 style={{ fontSize: 15, margin: '0 0 4px', color: 'var(--text)' }}>
                 {canPredict ? `Predict runs in Over ${nextOver}` : 'Innings complete'}
               </h2>
-              <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 12px' }}>
+              <p style={{ fontSize: 12, color: 'var(--text-muted)', margin: '0 0 12px' }}>
                 {canPredict
                   ? 'Exact bucket: 10 pts · Adjacent: 3 pts · Locks at first ball.'
                   : 'Predictions resume when the next innings starts.'}
@@ -381,28 +392,28 @@ export default function App() {
                     key={bucket}
                     disabled={!canPredict}
                     onClick={() => sendPrediction(bucket)}
-                    style={{ ...btnGhost, flex: 1, padding: '10px 0', fontSize: 14, background: '#0f172a', opacity: canPredict ? 1 : 0.5 }}
+                    style={{ ...btnGhost, flex: 1, padding: '10px 0', fontSize: 14, background: 'var(--surface-alt)', opacity: canPredict ? 1 : 0.5 }}
                   >
                     {bucket}
                   </button>
                 ))}
               </div>
               {predStatus.text && (
-                <p style={{ fontSize: 13, color: predStatus.isError ? '#fbbf24' : '#4ade80', marginTop: 10, marginBottom: 0 }}>
+                <p style={{ fontSize: 13, color: predStatus.isError ? 'var(--warn)' : 'var(--accent-bright)', marginTop: 10, marginBottom: 0 }}>
                   {predStatus.text}
                 </p>
               )}
 
-              <h3 style={{ fontSize: 13, margin: '16px 0 8px', color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              <h3 style={{ fontSize: 12, margin: '16px 0 8px', color: 'var(--text-subtle)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
                 Live Leaderboard
               </h3>
               {leaderboard.length === 0 ? (
-                <p style={{ fontSize: 13, color: '#94a3b8', margin: 0 }}>No predictions scored yet.</p>
+                <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>No predictions scored yet.</p>
               ) : (
                 leaderboard.map((row, idx) => (
-                  <div key={row.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', borderBottom: '1px solid #334155' }}>
+                  <div key={row.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
                     <span>#{idx + 1} <b>{row.name}</b></span>
-                    <span style={{ color: '#4ade80', fontWeight: 700 }}>{row.points} pts</span>
+                    <span style={{ color: 'var(--accent-bright)', fontWeight: 700 }}>{row.points} pts</span>
                   </div>
                 ))
               )}
@@ -410,7 +421,7 @@ export default function App() {
 
             {/* Ask the Match */}
             <section className="kb-card">
-              <h2 style={{ fontSize: 15, margin: '0 0 8px', color: '#fff' }}>Ask the Match (AI · Grounded)</h2>
+              <h2 style={{ fontSize: 15, margin: '0 0 8px', color: 'var(--text)' }}>Ask the Match (AI · Grounded)</h2>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
                 {['Who is the top scorer?', 'What is the current score?', 'Leading bowler?'].map((q) => (
                   <button key={q} onClick={() => askMatch(null, q)} style={{ ...btnGhost, fontSize: 11 }}>{q}</button>
@@ -418,13 +429,13 @@ export default function App() {
               </div>
               <form onSubmit={askMatch} style={{ display: 'flex', gap: 6 }}>
                 <input className="kb-input" style={inputStyle} placeholder="Ask about live match stats..." value={question} onChange={(e) => setQuestion(e.target.value)} />
-                <button type="button" onClick={startVoiceAsk} style={{ ...btnGhost, background: listening ? '#dc2626' : '#0f172a', color: '#fff' }} title="Voice ask">
+                <button type="button" onClick={startVoiceAsk} style={{ ...btnGhost, background: listening ? '#dc2626' : 'var(--surface-alt)', color: listening ? '#fff' : 'var(--text)' }} title="Voice ask">
                   {listening ? '...' : 'Mic'}
                 </button>
                 <button type="submit" style={btnPrimary}>Ask</button>
               </form>
               {answer && (
-                <div style={{ marginTop: 10, background: '#0f172a', border: '1px solid #334155', padding: 10, borderRadius: 8, fontSize: 13, color: '#e2e8f0', lineHeight: 1.45 }}>
+                <div style={{ marginTop: 10, background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: 10, borderRadius: 8, fontSize: 13, color: 'var(--text)', lineHeight: 1.45 }}>
                   {answer}
                 </div>
               )}
@@ -432,14 +443,14 @@ export default function App() {
 
             {/* Live Fan Chat */}
             <section className="kb-card">
-              <h2 style={{ fontSize: 15, margin: '0 0 10px', color: '#fff' }}>Live Fan Chat</h2>
+              <h2 style={{ fontSize: 15, margin: '0 0 10px', color: 'var(--text)' }}>Live Fan Chat</h2>
               <div style={{ maxHeight: 180, overflowY: 'auto', marginBottom: 10, display: 'grid', gap: 6 }}>
                 {chat.length === 0 ? (
-                  <p style={{ fontSize: 13, color: '#94a3b8', margin: 0 }}>No messages yet. Say hello!</p>
+                  <p style={{ fontSize: 13, color: 'var(--text-muted)', margin: 0 }}>No messages yet. Say hello!</p>
                 ) : (
                   chat.map((m, i) => (
-                    <div key={m.id || i} style={{ fontSize: 13, background: '#0f172a', padding: '7px 10px', borderRadius: 8 }}>
-                      <b style={{ color: '#4ade80' }}>{m.user_name}:</b> {m.text}
+                    <div key={m.id || i} style={{ fontSize: 13, background: 'var(--surface-alt)', border: '1px solid var(--border)', padding: '7px 10px', borderRadius: 8 }}>
+                      <b style={{ color: 'var(--accent-bright)' }}>{m.user_name}:</b> {m.text}
                     </div>
                   ))
                 )}
@@ -448,7 +459,7 @@ export default function App() {
                 <input className="kb-input" style={inputStyle} placeholder={user ? 'Send a message...' : 'Sign in to chat'} value={chatText} onChange={(e) => setChatText(e.target.value)} />
                 <button type="submit" style={btnPrimary}>Send</button>
               </form>
-              {chatError && <p style={{ color: '#f87171', fontSize: 12, marginTop: 8, marginBottom: 0 }}>{chatError}</p>}
+              {chatError && <p style={{ color: 'var(--danger)', fontSize: 12, marginTop: 8, marginBottom: 0 }}>{chatError}</p>}
             </section>
           </div>
         </div>
@@ -469,7 +480,7 @@ export default function App() {
         >
           <form onSubmit={handleAuth} noValidate className="kb-modal">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ margin: 0, fontSize: 19, color: '#fff' }}>
+              <h2 style={{ margin: 0, fontSize: 19, color: 'var(--text)' }}>
                 {authMode === 'login' ? 'Sign in' : 'Create account'}
               </h2>
               <button type="button" onClick={() => { setShowAuth(false); setAuthError(''); }} style={btnGhost}>
@@ -478,7 +489,7 @@ export default function App() {
             </div>
 
             {authMode === 'signup' && (
-              <label style={{ display: 'grid', gap: 4, fontSize: 12, color: '#94a3b8' }}>
+              <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
                 Name
                 <input
                   className="kb-input"
@@ -490,7 +501,7 @@ export default function App() {
               </label>
             )}
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, color: '#94a3b8' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
               Email
               <input
                 className="kb-input"
@@ -502,7 +513,7 @@ export default function App() {
               />
             </label>
 
-            <label style={{ display: 'grid', gap: 4, fontSize: 12, color: '#94a3b8' }}>
+            <label style={{ display: 'grid', gap: 4, fontSize: 12, color: 'var(--text-muted)' }}>
               Password
               <div style={{ position: 'relative' }}>
                 <input
@@ -516,7 +527,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: '#94a3b8', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                  style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                 >
                   {showPassword ? 'Hide' : 'Show'}
                 </button>
@@ -524,7 +535,7 @@ export default function App() {
             </label>
 
             {authError && (
-              <div role="alert" style={{ color: '#f87171', fontSize: 12, background: 'rgba(220,38,38,0.12)', border: '1px solid #7f1d1d', padding: '8px 10px', borderRadius: 8 }}>
+              <div role="alert" style={{ color: 'var(--danger)', fontSize: 12, background: 'rgba(220,38,38,0.12)', border: '1px solid #dc2626', padding: '8px 10px', borderRadius: 8 }}>
                 {authError}
               </div>
             )}
@@ -536,7 +547,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => { setAuthMode(authMode === 'login' ? 'signup' : 'login'); setAuthError(''); }}
-              style={{ ...btnGhost, background: 'transparent', border: 'none', color: '#94a3b8' }}
+              style={{ ...btnGhost, background: 'transparent', border: 'none', color: 'var(--text-muted)' }}
             >
               {authMode === 'login' ? 'New here? Create an account' : 'Already have an account? Log in'}
             </button>
