@@ -86,15 +86,14 @@ body {
   padding: 14px;
 }
 
+
+/* Mobile: let the page scroll naturally with no inner scrollbar */
 .kb-feed-list {
   display: grid;
   gap: 8px;
-  max-height: 45vh;
-  overflow-y: auto;
-  padding-right: 4px;
 }
 
-/* Desktop upgrade (mobile-first breakpoint) */
+/* Desktop: keep the fixed-height scrollable commentary feed */
 @media (min-width: 960px) {
   .kb-container {
     padding: 16px 16px 32px;
@@ -110,6 +109,8 @@ body {
   }
   .kb-feed-list {
     max-height: 56vh;
+    overflow-y: auto;
+    padding-right: 4px;
   }
 }
 
